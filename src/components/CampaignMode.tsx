@@ -7,6 +7,7 @@ import {
   scoreSolve,
 } from '../game/campaign';
 import { applyCellAction, emptyCells, isFailed, isSolved } from '../game/logic';
+import { useIsTablet } from '../hooks/useIsTablet';
 import type { CampaignSave, CellState, PlayMode } from '../game/types';
 import { CAMPAIGN_LENGTH } from '../game/types';
 import { Board } from './Board';
@@ -17,7 +18,9 @@ type CampaignModeProps = {
 };
 
 export function CampaignMode({ initialSave, onMenu }: CampaignModeProps) {
+  const isTablet = useIsTablet();
   const [save, setSave] = useState<CampaignSave>(initialSave);
+  const [mode, setMode] = useState<PlayMode>('circle');
   const [cells, setCells] = useState<CellState[][]>(() =>
     emptyCells(
       initialSave.puzzles[initialSave.levelIndex].rows,
@@ -88,9 +91,9 @@ export function CampaignMode({ initialSave, onMenu }: CampaignModeProps) {
     setShowSolveOverlay(true);
   }, [solved, showSolveOverlay, complete, save, levelOneBased]);
 
-  function handleCellAction(row: number, col: number, mode: PlayMode) {
+  function handleCellAction(row: number, col: number, action: PlayMode) {
     if (solved || failed || complete || showSolveOverlay) return;
-    setCells((prev) => applyCellAction(prev, row, col, mode));
+    setCells((prev) => applyCellAction(prev, row, col, action));
   }
 
   function handleBoardReset() {
@@ -138,7 +141,11 @@ export function CampaignMode({ initialSave, onMenu }: CampaignModeProps) {
     <div className="app">
       <header className="header">
         <h1 className="title">Number Sums</h1>
-        <p className="subtitle">Campaign — fail and you return to level 1.</p>
+        <p className="subtitle">
+          {isTablet
+            ? 'Campaign — use Circle / Erase, then tap. Fail returns to level 1.'
+            : 'Campaign — fail and you return to level 1.'}
+        </p>
         <div className="campaign-hud">
           <span>
             Level {levelOneBased} / {CAMPAIGN_LENGTH}
@@ -156,6 +163,7 @@ export function CampaignMode({ initialSave, onMenu }: CampaignModeProps) {
             puzzle={puzzle}
             cells={cells}
             onCellAction={handleCellAction}
+            playMode={isTablet ? mode : undefined}
           />
           {showSolveOverlay && (
             <div className="win-overlay" role="status">
@@ -186,6 +194,26 @@ export function CampaignMode({ initialSave, onMenu }: CampaignModeProps) {
         </div>
 
         <div className="toolbar">
+          {isTablet && (
+            <div className="mode-toggle" role="group" aria-label="Play mode">
+              <button
+                type="button"
+                className={mode === 'circle' ? 'btn mode active' : 'btn mode'}
+                onClick={() => setMode('circle')}
+                aria-pressed={mode === 'circle'}
+              >
+                Circle
+              </button>
+              <button
+                type="button"
+                className={mode === 'erase' ? 'btn mode active' : 'btn mode'}
+                onClick={() => setMode('erase')}
+                aria-pressed={mode === 'erase'}
+              >
+                Erase
+              </button>
+            </div>
+          )}
           <div className="mode-toggle" role="group" aria-label="Timer">
             <button
               type="button"

@@ -8,9 +8,11 @@ type BoardProps = {
   puzzle: Puzzle;
   cells: CellState[][];
   onCellAction: (row: number, col: number, mode: PlayMode) => void;
+  /** When set (tablet), taps use this mode instead of left/right click. */
+  playMode?: PlayMode;
 };
 
-export function Board({ puzzle, cells, onCellAction }: BoardProps) {
+export function Board({ puzzle, cells, onCellAction, playMode }: BoardProps) {
   const { rows, cols, values, rowTargets, colTargets } = puzzle;
   const width = (cols + 1) * CELL;
   const height = (rows + 1) * CELL;
@@ -119,18 +121,22 @@ export function Board({ puzzle, cells, onCellAction }: BoardProps) {
                   tabIndex={0}
                   onClick={(e) => {
                     e.preventDefault();
-                    onCellAction(r, c, 'circle');
+                    onCellAction(r, c, playMode ?? 'circle');
                   }}
                   onContextMenu={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
+                    if (playMode !== undefined) return;
                     onCellAction(r, c, 'erase');
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      onCellAction(r, c, 'circle');
-                    } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                      onCellAction(r, c, playMode ?? 'circle');
+                    } else if (
+                      playMode === undefined &&
+                      (e.key === 'Backspace' || e.key === 'Delete')
+                    ) {
                       e.preventDefault();
                       onCellAction(r, c, 'erase');
                     }

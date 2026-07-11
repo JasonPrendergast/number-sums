@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { generateByDifficulty } from '../game/generate';
 import { applyCellAction, emptyCells, isFailed, isSolved } from '../game/logic';
+import { useIsTablet } from '../hooks/useIsTablet';
 import type { CellState, Difficulty, PlayMode, Puzzle } from '../game/types';
 import { Board } from './Board';
 
@@ -25,8 +26,10 @@ type FreeModeProps = {
 };
 
 export function FreeMode({ onMenu }: FreeModeProps) {
+  const isTablet = useIsTablet();
   const initial = useMemo(() => generateByDifficulty('easy'), []);
   const [difficulty, setDifficulty] = useState<Difficulty>('easy');
+  const [mode, setMode] = useState<PlayMode>('circle');
   const [puzzle, setPuzzle] = useState<Puzzle>(initial);
   const [cells, setCells] = useState<CellState[][]>(() =>
     emptyCells(initial.rows, initial.cols),
@@ -43,9 +46,9 @@ export function FreeMode({ onMenu }: FreeModeProps) {
     setCells(emptyCells(next.rows, next.cols));
   }
 
-  function handleCellAction(row: number, col: number, mode: PlayMode) {
+  function handleCellAction(row: number, col: number, action: PlayMode) {
     if (solved || failed) return;
-    setCells((prev) => applyCellAction(prev, row, col, mode));
+    setCells((prev) => applyCellAction(prev, row, col, action));
   }
 
   function handleReset() {
@@ -61,8 +64,9 @@ export function FreeMode({ onMenu }: FreeModeProps) {
       <header className="header">
         <h1 className="title">Number Sums</h1>
         <p className="subtitle">
-          Free Mode — left-click to circle, right-click to erase. Marks are
-          permanent.
+          {isTablet
+            ? 'Free Mode — use Circle / Erase, then tap cells. Marks are permanent.'
+            : 'Free Mode — left-click to circle, right-click to erase. Marks are permanent.'}
         </p>
       </header>
 
@@ -72,6 +76,7 @@ export function FreeMode({ onMenu }: FreeModeProps) {
             puzzle={puzzle}
             cells={cells}
             onCellAction={handleCellAction}
+            playMode={isTablet ? mode : undefined}
           />
           {solved && (
             <div className="win-overlay" role="status">
@@ -105,6 +110,26 @@ export function FreeMode({ onMenu }: FreeModeProps) {
         </div>
 
         <div className="toolbar">
+          {isTablet && (
+            <div className="mode-toggle" role="group" aria-label="Play mode">
+              <button
+                type="button"
+                className={mode === 'circle' ? 'btn mode active' : 'btn mode'}
+                onClick={() => setMode('circle')}
+                aria-pressed={mode === 'circle'}
+              >
+                Circle
+              </button>
+              <button
+                type="button"
+                className={mode === 'erase' ? 'btn mode active' : 'btn mode'}
+                onClick={() => setMode('erase')}
+                aria-pressed={mode === 'erase'}
+              >
+                Erase
+              </button>
+            </div>
+          )}
           <div
             className="mode-toggle"
             role="group"
