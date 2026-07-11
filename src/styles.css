@@ -1,0 +1,368 @@
+:root {
+  --bg-top: #e8f1f4;
+  --bg-bottom: #f7f3ea;
+  --ink: #1a2a32;
+  --muted: #5a6b74;
+  --panel: #fffdf8;
+  --line: #c5d0d6;
+  --cell: #f3f7f9;
+  --cell-hover: #e4eef2;
+  --target: #2c3d46;
+  --target-text: #f4f7f8;
+  --accent: #0d8a6a;
+  --accent-soft: #d5f0e7;
+  --fail: #b33a3a;
+  --circle: #0d6e8a;
+  --erase: #9aa6ad;
+  --shadow: 0 12px 40px rgba(26, 42, 50, 0.12);
+  --font-display: 'Fraunces', 'Palatino Linotype', Palatino, serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%, #d4e8ee 0%, transparent 55%),
+    radial-gradient(ellipse 70% 45% at 90% 10%, #efe4c8 0%, transparent 50%),
+    linear-gradient(165deg, var(--bg-top), var(--bg-bottom));
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1.25rem 3rem;
+  gap: 1.5rem;
+}
+
+.header {
+  text-align: center;
+  max-width: 28rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.4rem, 6vw, 3.4rem);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.subtitle {
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.level-label {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  width: min(100%, 34rem);
+}
+
+.board-wrap {
+  position: relative;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.board {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.board-corner {
+  fill: transparent;
+}
+
+.target-cell {
+  fill: var(--target);
+}
+
+.target-cell.matched {
+  fill: var(--accent);
+}
+
+.target-text {
+  fill: var(--target-text);
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.running-total {
+  fill: rgba(244, 247, 248, 0.7);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.play-rect {
+  fill: var(--cell);
+  stroke: var(--line);
+  stroke-width: 1.5;
+  transition: fill 120ms ease;
+}
+
+.play-cell:hover .play-rect,
+.play-cell:focus-visible .play-rect {
+  fill: var(--cell-hover);
+}
+
+.play-cell:focus {
+  outline: none;
+}
+
+.play-cell:focus-visible .play-rect {
+  stroke: var(--circle);
+  stroke-width: 2.5;
+}
+
+.cell-text {
+  fill: var(--ink);
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.play-cell.erased .cell-text {
+  fill: var(--erase);
+}
+
+.play-cell.erased .play-rect {
+  fill: #eef1f3;
+}
+
+.circle-mark {
+  fill: none;
+  stroke: var(--circle);
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.erase-mark {
+  stroke: var(--erase);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1rem;
+  width: 100%;
+}
+
+.mode-toggle,
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0.6rem 1.1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.btn:hover {
+  border-color: #9eb0b8;
+  background: #fff;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--circle);
+  outline-offset: 2px;
+}
+
+.btn.mode.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #f7fafb;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn.primary:hover {
+  background: #0a7459;
+  border-color: #0a7459;
+}
+
+.win-overlay,
+.fail-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  background: rgba(255, 253, 248, 0.88);
+  border-radius: 18px;
+  animation: fade-in 220ms ease;
+}
+
+.win-text,
+.fail-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.win-text {
+  color: var(--accent);
+}
+
+.fail-text {
+  color: var(--fail);
+}
+
+.overlay-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.overlay-score {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.menu-screen {
+  justify-content: center;
+  gap: 2rem;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(100%, 18rem);
+}
+
+.menu-btn {
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  font-size: 1.05rem;
+}
+
+.menu-hint {
+  margin: 0;
+  max-width: 22rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.campaign-hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.campaign-timer {
+  font-variant-numeric: tabular-nums;
+  color: var(--circle);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .app {
+    padding: 1.25rem 0.75rem 2rem;
+  }
+
+  .board-wrap {
+    padding: 0.65rem;
+    border-radius: 14px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mode-toggle,
+  .actions {
+    justify-content: stretch;
+  }
+
+  .mode-toggle .btn,
+  .actions .btn {
+    flex: 1;
+  }
+}
