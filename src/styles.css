@@ -1,4 +1,5 @@
 :root {
+  color-scheme: only light;
   --bg-top: #e8f1f4;
   --bg-bottom: #f7f3ea;
   --ink: #1a2a32;
@@ -27,6 +28,7 @@ html,
 body,
 #root {
   min-height: 100%;
+  color-scheme: only light;
 }
 
 body {
@@ -37,6 +39,9 @@ body {
     radial-gradient(ellipse 80% 50% at 20% 0%, #d4e8ee 0%, transparent 55%),
     radial-gradient(ellipse 70% 45% at 90% 10%, #efe4c8 0%, transparent 50%),
     linear-gradient(165deg, var(--bg-top), var(--bg-bottom));
+  /* Stop tablet/OS forced-dark from washing out SVG board text */
+  forced-color-adjust: none;
+  -webkit-text-fill-color: currentColor;
 }
 
 .app {
@@ -101,6 +106,8 @@ body {
   height: auto;
   user-select: none;
   -webkit-user-select: none;
+  color-scheme: only light;
+  forced-color-adjust: none;
 }
 
 .board-corner {
@@ -116,7 +123,8 @@ body {
 }
 
 .target-text {
-  fill: var(--target-text);
+  fill: #f4f7f8;
+  color: #f4f7f8;
   font-family: var(--font-body);
   font-size: 18px;
   font-weight: 700;
@@ -125,6 +133,7 @@ body {
 
 .running-total {
   fill: rgba(244, 247, 248, 0.7);
+  color: rgba(244, 247, 248, 0.7);
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
@@ -132,15 +141,15 @@ body {
 }
 
 .play-rect {
-  fill: var(--cell);
-  stroke: var(--line);
+  fill: #f3f7f9;
+  stroke: #c5d0d6;
   stroke-width: 1.5;
   transition: fill 120ms ease;
 }
 
 .play-cell:hover .play-rect,
 .play-cell:focus-visible .play-rect {
-  fill: var(--cell-hover);
+  fill: #e4eef2;
 }
 
 .play-cell:focus {
@@ -153,15 +162,19 @@ body {
 }
 
 .cell-text {
-  fill: var(--ink);
+  fill: #1a2a32;
+  color: #1a2a32;
   font-family: var(--font-body);
   font-size: 22px;
   font-weight: 600;
   pointer-events: none;
+  -webkit-text-fill-color: #1a2a32;
 }
 
 .play-cell.erased .cell-text {
-  fill: var(--erase);
+  fill: #9aa6ad;
+  color: #9aa6ad;
+  -webkit-text-fill-color: #9aa6ad;
 }
 
 .play-cell.erased .play-rect {
